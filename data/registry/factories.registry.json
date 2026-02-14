@@ -1,0 +1,18 @@
+[
+  {
+    "id": "riyadhstone-hq",
+    "tenant": "riyadhstone",
+    "tenantId": "riyadhstone",
+    "name": "RiyadhStone HQ Factory",
+    "location": "Riyadh, KSA",
+    "status": "active"
+  },
+  {
+    "id": "dharma-demo",
+    "tenant": "riyadhstone",
+    "tenantId": "riyadhstone",
+    "name": "Dharma Demo Factory",
+    "location": "Dhurma, Riyadh, KSA",
+    "status": "active"
+  }
+]

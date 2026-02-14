@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-charcoal: #2b2825;
+  --color-brand-mud: #3e342b;
+  --color-brand-beige: #f3ead3;
+  --color-brand-cream: #fffdf5;
+  --color-brand-gold: #c5a065;
+  --color-brand-green: #6f8672;
+  --color-brand-pending: #d4b56c;
+
+  --font-sans: "Inter", "Manrope", sans-serif;
+}
+
+/* Custom Utilities */
+@utility noise-overlay {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    pointer-events: none;
+  }
+}
+
+/* === E-FACTORY NAMESPACE (SAFE) === */
+:root{
+  --ef-dark-bg: #050607;
+  --ef-dark-panel: rgba(18, 22, 28, 0.55);
+  --ef-dark-border: rgba(255,255,255,0.08);
+  --ef-dark-fg: rgba(255,255,255,0.92);
+  --ef-dark-muted: rgba(255,255,255,0.62);
+  --ef-dark-field: rgba(255,255,255,0.06);
+
+  --ef-light-bg: #f5f6f8;
+  --ef-light-panel: rgba(255,255,255,0.72);
+  --ef-light-border: rgba(0,0,0,0.10);
+  --ef-light-fg: rgba(10,12,14,0.92);
+  --ef-light-muted: rgba(10,12,14,0.60);
+  --ef-light-field: rgba(0,0,0,0.05);
+}
+
+@keyframes efGlowPulse {
+  0%   { box-shadow: 0 0 0 rgba(0,0,0,0); }
+  50%  { box-shadow: 0 0 0.0px rgba(0,0,0,0), 0 0 18px rgba(90,160,255,0.28); }
+  100% { box-shadow: 0 0 0 rgba(0,0,0,0); }
+}
+
+.ef-clickable{ cursor:pointer; transition: transform .18s ease, filter .18s ease, opacity .18s ease; }
+.ef-clickable:hover{ transform: translateY(-1px); filter: drop-shadow(0 10px 22px rgba(0,0,0,.22)); }
+
+.ef-required-pulse{
+  animation: efGlowPulse 0.95s ease-in-out infinite;
+  animation-delay: var(--ef-delay, 0s);
+}
+
+.ef-caret-current{ caret-color: currentColor; }
+
+.ef-select option{
+  background: #0b0d10;
+  color: rgba(255,255,255,0.92);
+}
+
+.ef-shell[data-ef-theme="light"] .ef-select option{
+  background: #ffffff;
+  color: rgba(10,12,14,0.92);
+}

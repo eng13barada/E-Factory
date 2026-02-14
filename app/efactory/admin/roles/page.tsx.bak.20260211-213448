@@ -1,0 +1,237 @@
+﻿"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+type Tenant = { id: string; tenantId: string; name: string; status: string };
+type Role = { id: string; tenantId: string; name: string; permissions: string[]; status: string };
+
+async function jget<T>(url: string): Promise<T> {
+  const r = await fetch(url, { cache: "no-store" });
+  const j = await r.json();
+  return j;
+}
+
+export default function RolesPage() {
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [tenantId, setTenantId] = useState<string>("riyadhstone");
+
+  const [form, setForm] = useState<{ id: string; name: string; permissions: string; status: string }>({
+    id: "",
+    name: "",
+    permissions: "*",
+    status: "active",
+  });
+  const [editing, setEditing] = useState<{ id: string; tenantId: string } | null>(null);
+  const [msg, setMsg] = useState<string>("");
+
+  useEffect(() => {
+    (async () => {
+      const t = await jget<{ ok: boolean; data: Tenant[] }>("/api/efactory/tenants");
+      setTenants(t.data || []);
+      if ((t.data || []).some(x => x.tenantId === "riyadhstone")) setTenantId("riyadhstone");
+      else if ((t.data || [])[0]?.tenantId) setTenantId((t.data || [])[0].tenantId);
+
+      const r = await jget<{ ok: boolean; data: Role[] }>("/api/efactory/roles");
+      setRoles(r.data || []);
+    })().catch(e => setMsg(String(e)));
+  }, []);
+
+  const visibleRoles = useMemo(
+    () => roles.filter(r => r.tenantId === tenantId),
+    [roles, tenantId]
+  );
+
+  async function refresh() {
+    const r = await jget<{ ok: boolean; data: Role[] }>("/api/efactory/roles");
+    setRoles(r.data || []);
+  }
+
+  function startEdit(r: Role) {
+    setEditing({ id: r.id, tenantId: r.tenantId });
+    setForm({
+      id: r.id,
+      name: r.name,
+      permissions: (r.permissions || []).join(", "),
+      status: r.status || "active",
+    });
+  }
+
+  function reset() {
+    setEditing(null);
+    setForm({ id: "", name: "", permissions: "*", status: "active" });
+  }
+
+  async function save() {
+    setMsg("");
+    const body = {
+      id: form.id.trim(),
+      tenantId,
+      name: form.name.trim(),
+      permissions: form.permissions
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean),
+      status: form.status,
+    };
+
+    const res = await fetch("/api/efactory/roles", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    const j = await res.json();
+    if (!res.ok || !j.ok) throw new Error(j.error || "Failed");
+    await refresh();
+    reset();
+    setMsg("Saved.");
+  }
+
+  async function del(r: Role) {
+    if (!confirm(`Delete role "${r.id}" for tenant "${r.tenantId}"?`)) return;
+    const res = await fetch("/api/efactory/roles", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: r.id, tenantId: r.tenantId }),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.ok) throw new Error(j.error || "Failed");
+    await refresh();
+    setMsg("Deleted.");
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-white">Roles</h1>
+          <p className="text-sm text-zinc-400">CRUD for roles (per tenant)</p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-xs text-zinc-400">Tenant</label>
+          <select
+            className="rounded-md border border-white/15 bg-black px-3 py-2 text-sm text-zinc-100"
+            value={tenantId}
+            onChange={e => setTenantId(e.target.value)}
+          >
+            {tenants.map(t => (
+              <option key={t.tenantId} value={t.tenantId}>
+                {t.tenantId}  {t.name}
+              </option>
+            ))}
+          </select>
+
+          <button
+            className="rounded-md border border-white/15 bg-white/10 px-3 py-2 text-sm hover:bg-white/15"
+            onClick={() => refresh().catch(e => setMsg(String(e)))}
+          >
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 shadow">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <div>
+            <div className="mb-1 text-xs text-zinc-400">Role ID</div>
+            <input
+              className="w-full rounded-md border border-white/15 bg-black px-3 py-2 text-sm"
+              value={form.id}
+              onChange={e => setForm(s => ({ ...s, id: e.target.value }))}
+              placeholder="admin"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 text-xs text-zinc-400">Name</div>
+            <input
+              className="w-full rounded-md border border-white/15 bg-black px-3 py-2 text-sm"
+              value={form.name}
+              onChange={e => setForm(s => ({ ...s, name: e.target.value }))}
+              placeholder="Admin"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 text-xs text-zinc-400">Permissions (comma separated)</div>
+            <input
+              className="w-full rounded-md border border-white/15 bg-black px-3 py-2 text-sm"
+              value={form.permissions}
+              onChange={e => setForm(s => ({ ...s, permissions: e.target.value }))}
+              placeholder="*, factory.read, factory.write"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 text-xs text-zinc-400">Status</div>
+            <select
+              className="w-full rounded-md border border-white/15 bg-black px-3 py-2 text-sm"
+              value={form.status}
+              onChange={e => setForm(s => ({ ...s, status: e.target.value }))}
+            >
+              <option value="active">active</option>
+              <option value="inactive">inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center gap-2">
+          <button
+            className="rounded-md border border-white/15 bg-white/10 px-4 py-2 text-sm hover:bg-white/15"
+            onClick={() => save().catch(e => setMsg(String(e)))}
+          >
+            {editing ? "Update Role" : "Create Role"}
+          </button>
+
+          <button
+            className="rounded-md border border-white/15 bg-black px-4 py-2 text-sm text-zinc-200 hover:bg-white/5"
+            onClick={reset}
+          >
+            Clear
+          </button>
+
+          {msg ? <div className="text-sm text-zinc-300">{msg}</div> : null}
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+        <div className="mb-3 text-sm text-zinc-300">Roles ({visibleRoles.length})</div>
+
+        <div className="overflow-hidden rounded-xl border border-white/10">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-black/40 text-xs text-zinc-400">
+              <tr>
+                <th className="px-3 py-2">id</th>
+                <th className="px-3 py-2">name</th>
+                <th className="px-3 py-2">permissions</th>
+                <th className="px-3 py-2">status</th>
+                <th className="px-3 py-2">actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleRoles.map(r => (
+                <tr key={r.tenantId + ":" + r.id} className="border-t border-white/10">
+                  <td className="px-3 py-2 font-mono text-xs">{r.id}</td>
+                  <td className="px-3 py-2">{r.name}</td>
+                  <td className="px-3 py-2 text-xs text-zinc-300">{(r.permissions || []).join(", ")}</td>
+                  <td className="px-3 py-2">{r.status}</td>
+                  <td className="px-3 py-2">
+                    <button className="mr-3 text-zinc-200 hover:underline" onClick={() => startEdit(r)}>Edit</button>
+                    <button className="text-red-300 hover:underline" onClick={() => del(r).catch(e => setMsg(String(e)))}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+              {!visibleRoles.length ? (
+                <tr className="border-t border-white/10">
+                  <td className="px-3 py-4 text-zinc-400" colSpan={5}>No roles found.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

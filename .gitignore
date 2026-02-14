@@ -1,0 +1,11 @@
+﻿# Local restore / temp
+_restore_tmp/
+_backup_home_restore_*/
+_backup_home_restore_manual/
+_freeze_home_*/
+RiyadhStone_Home_Code.zip
+RiyadhStone_HomePage_Complete_Code.txt
+
+# Build artifacts
+.next/
+node_modules/

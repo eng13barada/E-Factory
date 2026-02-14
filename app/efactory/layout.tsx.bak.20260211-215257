@@ -1,0 +1,9 @@
+﻿import EFactoryProvider from "@/components/efactory/EFactoryProvider";
+
+export default function EFactoryLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <EFactoryProvider>
+      {children}
+    </EFactoryProvider>
+  );
+}

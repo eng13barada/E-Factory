@@ -1,0 +1,23 @@
+import Link from "next/link";
+
+export default function AdminHome() {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div className="text-lg font-semibold text-white">Admin Registry</div>
+        <div className="mt-1 text-sm text-zinc-300">
+          Use the top navigation to manage Tenants/Factories, Roles, and Users.
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link className="rounded-lg border border-white/10 bg-white/10 px-4 py-2 text-sm hover:bg-white/15" href="/efactory/admin/roles">
+            Go to Roles
+          </Link>
+          <Link className="rounded-lg border border-white/10 bg-white/10 px-4 py-2 text-sm hover:bg-white/15" href="/efactory/admin/users">
+            Go to Users
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

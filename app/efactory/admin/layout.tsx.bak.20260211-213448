@@ -1,0 +1,34 @@
+﻿import Link from "next/link";
+import type { ReactNode } from "react";
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-zinc-950 via-black to-black text-zinc-100">
+      <header className="sticky top-0 z-50 border-b border-white/15 bg-zinc-950 shadow-[0_12px_35px_rgba(0,0,0,0.55)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-lg bg-white/10 ring-1 ring-white/15" />
+            <div className="leading-tight">
+              <div className="text-sm font-semibold tracking-wide text-white">E-Factory Admin</div>
+              <div className="text-[11px] text-zinc-400">Dev Registry</div>
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-2 text-sm">
+            <Link className="rounded-md px-3 py-2 text-zinc-200 hover:bg-white/10" href="/efactory/admin">
+              Tenants & Factories
+            </Link>
+            <Link className="rounded-md px-3 py-2 text-zinc-200 hover:bg-white/10" href="/efactory/admin/roles">
+              Roles
+            </Link>
+            <Link className="rounded-md px-3 py-2 text-zinc-200 hover:bg-white/10" href="/efactory/admin/users">
+              Users
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+    </div>
+  );
+}

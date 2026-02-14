@@ -1,0 +1,18 @@
+{
+  "schema": "efactory.media.registry.v1",
+  "notes": "Media registry is source of truth. Do not apply to Home during خطة التأسيس. Store only.",
+  "items": [
+    {
+      "mediaKey": "RS_WEB_HOME_HERO_IMG_desktop_v01",
+      "site": "RiyadhStone",
+      "page": "Home",
+      "section": "Hero",
+      "role": "image",
+      "variant": "desktop",
+      "version": "v01",
+      "status": "active",
+      "path": "/assets/images/hero_tower.jpg",
+      "alt": "RiyadhStone hero image placeholder"
+    }
+  ]
+}
